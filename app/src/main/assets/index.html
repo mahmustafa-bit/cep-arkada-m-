@@ -98,13 +98,14 @@ input[type=range]{width:100%}
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+addEventListener('unhandledrejection',e=>toast('Hata: '+((e.reason&&e.reason.message)||e.reason)));onerror=m=>toast('Hata: '+m);
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const wait=ms=>new Promise(r=>setTimeout(r,ms||150));
 const lum=(d,i)=>d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
 function go(id){$$('.scr').forEach(e=>e.classList.remove('on'));if(id)$('#'+id).classList.add('on');scrollTo(0,0)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2400)}
 function pick(m){return new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=m;i.onchange=()=>r([...i.files]);i.click()})}
-async function load(f){const im=new Image();im.src=URL.createObjectURL(f);await im.decode();return im}
+async function load(f){try{const im=new Image();im.src=URL.createObjectURL(f);await im.decode();return im}catch(e){toast('Fotoğraf açılamadı: '+(f.type||f.name));throw e}}
 const blob=(c,t='image/jpeg',q=.92)=>new Promise(r=>c.toBlob(r,t,q));
 function dl(b,n){if(window.Android){const r=new FileReader();r.onload=()=>Android.save(r.result.split(',')[1],n,b.type);r.readAsDataURL(b)}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}}
 function flood(d,W,H,seeds,ref,tol){const vis=new Uint8Array(W*H),st=new Int32Array(W*H);let sp=0;
@@ -127,7 +128,7 @@ async function cleanStart(){const fs=await pick(true);if(!fs.length)return;F=fs;
 const url=i=>U[i]||(U[i]=URL.createObjectURL(F[i]));
 async function show(){const st=$('#stk');st.innerHTML='';if(di>=F.length)return done();
  $('#cnt').textContent=(di+1)+' / '+F.length;if(U[di-3]){URL.revokeObjectURL(U[di-3]);delete U[di-3]}
- const mk=i=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<img src="${url(i)}">`;return c};
+ const mk=i=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<img src="${url(i)}" onerror="toast('Fotoğraf yüklenemedi')">`;return c};
  if(di+1<F.length){const b=mk(di+1);b.classList.add('bg2');st.appendChild(b)}
  const c=mk(di);c.insertAdjacentHTML('beforeend','<div class="tags"></div><div class="st k">TUT</div><div class="st d">SİL</div>');st.appendChild(c);gesture(c);
  ensure(di+1);ensure(di+2);const a=await ensure(di);if(!a||!c.isConnected)return;
